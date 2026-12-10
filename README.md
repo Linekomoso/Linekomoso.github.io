@@ -8,7 +8,10 @@ For simplicity's sake in recovery to deal with errors, it is recommended to take
 Before getting started on the VM, the ISO image is needed for the VM setup. The process for getting the image can be found [here](https://archlinux.org/download/)
 
 #### *My* roundabout experience downloading the ISO
-The method I used to get the ISO was through a Direct Link, but I ran through a problem getting ```sq network wkd search pierre@archlinux.org --output release-key.pgp``` to work on my computer. This was my weird solution:
+The method I used to get the ISO was through a Direct Link, but I ran through a problem getting ```sq network wkd search pierre@archlinux.org --output release-key.pgp``` to work on my computer. 
+
+This was my weird solution:
+
 1. Use an already working VM and install the ISO inside it
 2. Run the verification steps
 3. Once verified, use ```scp``` to send the verified ISO file from the VM into my computer.
@@ -37,22 +40,22 @@ The method I used to get the ISO was through a Direct Link, but I ran through a 
     - Ping to test internet with ```ping ping.archlinux.org```
 - Check if clock is synchronized with ```timedatectl```
 
-
-
 ## Arch-Linux Installation process
 ### Partitioning and mounting
-- ```fdisk /dev/sda``` (You can also use  ```cfdisk /dev/sda``` which is easier to visualize, and repeat its version of these commands there)
+This step is needed to create the partitions of the machine's storage. 1GB will be partitioned for UEFI booting, and the remainder will be used for regular Arch-Linux use 
+- ```fdisk /dev/sda``` (You can also use  ```cfdisk /dev/sda``` which is far easier to visualize, and repeat its version of these commands there)
     - Use ```g``` to create a new empty GPT partition table
     - Use ```n``` to create ```/dev/sda1``` partition (1GB). This will be the EFI partition
     - Use ```n``` to create ```/dev/sda2``` partition (remaining space). This will be the root partition. 
     - Use ```i``` to check each partition and confirm values
-    - Use ```w``` to write partitions
-- Format partitions
-    - ```mkfs.ext4 /dev/sda2``` (to format it as root)
-    - ```mkfs.fat -F 32 /dev/sda1``` (to format it as EFI)
+    - Use ```w``` to write partitions and exit
+    - When done, it's a good idea to use ```fdisk -l``` to check the partitions 
+- Format created partitions to the appropriate file system
+    - ```mkfs.ext4 /dev/sda2``` (to format it as Ext4)
+    - ```mkfs.fat -F 32 /dev/sda1``` (to format it as FAT32)
 - Mount partitions
-    - ```mount /dev/sda2 /mnt``` (for root)
-    - ```mount --mkdir /dev/sda1 /mnt/boot``` (mkdir to create /mnt/boot directory) (for EFI)
+    - ```mount /dev/sda2 /mnt``` (This will be the root of the directories the user will have access to and will be the ```chroot``` point later)
+    - ```mount --mkdir /dev/sda1 /mnt/boot``` (This will be the mount point for the EFI system)
 
 ### Installation Packages
 Process to add essential Linux packages during installation process.
@@ -88,7 +91,9 @@ There are other packages to consider later for the system. Some examples I consi
 
 ### Setting up Bootloader (GRUB)
 This is the boot mechanism that will be used by your Arch-Linux 
+
 This example uses [GRUB](https://wiki.archlinux.org/title/GRUB). For additional information, check the arch page.
+
 **IMPORTANT:** GRUB installation is to be done ***WITHIN*** the `chroot` environment.
 - ```pacman -S grub``` to install the GRUB package 
 - ```pacman -S efibootmgr``` (might be useful in the future for EFI boot changes)
@@ -100,8 +105,11 @@ This example uses [GRUB](https://wiki.archlinux.org/title/GRUB). For additional 
 - ```reboot``` to boot with GRUB
 
 ## Installing a GUI Desktop Environment (GNOME)
-DE is necessary for ease of use
+A DE is necessary to make it easier for the user to interact with the machine without being purely reliant on console. 
+
 This example uses [GNOME](https://wiki.archlinux.org/title/GNOME)
+
+
 - ```pacman -S gnome``` (just keep pressing enter to accept defaults)
 - **ISSUE:** ```pacman``` keeps giving fatal error while retrieving packages
     - **CAUSE:** NO INTERNET CONNECTION - ETHERNET STATE: DOWN
