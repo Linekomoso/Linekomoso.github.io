@@ -58,45 +58,50 @@ The method I used to get the ISO was through a Direct Link, but I ran through a 
 Process to add essential Linux packages during installation process.
 **NOTE:** packages installed here (such as nano) are for the system and installation process, but will not be *usable* inside the finished Arch-Linux due to it booting within ```chroot```. To use these packages, another method has to be used, such as reinstalling them within ```chroot```.
 - ```pacstrap -K /mnt base linux linux-firmware```
-    - Handles kernel of choice and most other firmware
-- ```pacman -Sy```
-- ```pacman -S nano```
-- Other packages to consider later
-    - CPU microcode updates (package: ```intel-ucode```)
-    - Filespace (wanted packages are already installed in iso)
-    - Personally, not planning on RAID or LVM
+    - this handles the kernel of choice and most other firmware
+- ```pacman -Syu``` to refresh and update package list and dependencies
+- ```pacman -S nano``` to install nano in EFI boot to simplify editing configs
+
+There are other packages to consider later for the system. Some examples I considered at first but chose not to:
+- CPU microcode updates (package: ```intel-ucode```)
+- Filespace (wanted packages are already installed in iso)
+- Personally, not planning on RAID or LVM
 
 ### Configuration
 - ```genfstab -U /mnt >> /mnt/etc/fstab``` to generate fstab file, which serves to tell the OS how to automatically mount the partitions
 - ```arch-chroot -S /mnt``` to use the /mnt folder as root  
 (following items are to be done within the chroot)
 - Setting time
-    - ```ln -sf /usr/share/zoneinfo/Area/Location /etc/localtime```
-    - ```hwclock --systohc```
+    - ```ln -sf /usr/share/zoneinfo/Area/Location /etc/localtime``` to create (and force any previous link) link to Location 
+    - ```hwclock --systohc``` to set hardware clock
 - Localization
     - ```locale-gen``` (generates locales)
     - Check if you have network access working with ```ping ping.archlinux.org```
     - ```pacman -S nano``` (installing my terminal text editor of choice)
-    - ```nano /etc/locale-gen```
+    - edit ```locale-gen``` with ```nano /etc/locale-gen```
     - Uncomment ```en_US.UTF-8 UTF-8``` within the ```locale-gen``` file.
-- use ```echo LANG=en_US.UTF-8 > /etc/locale.conf```
+- use ```echo LANG=en_US.UTF-8 > /etc/locale.conf``` to create locale.conf file and use english
 - Set console keyboard layout with ```echo KEYMAP=us > /etc/vconsole.conf```
 - Set a computer hostname with ```echo myhostname > etc/hostname``` (swap *hostname* with the name of your choice)
-- ```mkinitcpio -P``` (only if you changed the keyboard layout from default) 
+- ```mkinitcpio -P``` (only if you changed the keyboard layout from default) to  
 - Set root user password with ```passwd```
 
 ### Setting up Bootloader (GRUB)
-Using [GRUB](https://wiki.archlinux.org/title/GRUB)
+This is the boot mechanism that will be used by your Arch-Linux 
+This example uses [GRUB](https://wiki.archlinux.org/title/GRUB). For additional information, check the arch page.
 **IMPORTANT:** GRUB installation is to be done ***WITHIN*** the `chroot` environment.
 - ```pacman -S grub``` to install the GRUB package 
-- ```pacman -S efibootmgr```
-- ```mkdir/boot/EFI```
+- ```pacman -S efibootmgr``` (might be useful in the future for EFI boot changes)
+- ```mkdir /boot/EFI``` (EFI will hold the GRUB ID)
 - ```grub-install --target=86_64-efi --efi-directory=/boot --bootloader-id=GRUB```
-- ```grub-mkconfig -o /boot/grub/grub.cfg```
+    - This runs the primary installation of GRUB into the boot point 
+- ```grub-mkconfig -o /boot/grub/grub.cfg``` (necessary to set configs after installation and not cause issues)
 - ```exit``` to leave chroot
 - ```reboot``` to boot with GRUB
 
 ## Installing a GUI Desktop Environment (GNOME)
+DE is necessary for ease of use
+This example uses [GNOME](https://wiki.archlinux.org/title/GNOME)
 - ```pacman -S gnome``` (just keep pressing enter to accept defaults)
 - **ISSUE:** ```pacman``` keeps giving fatal error while retrieving packages
     - **CAUSE:** NO INTERNET CONNECTION - ETHERNET STATE: DOWN
@@ -107,35 +112,31 @@ Using [GRUB](https://wiki.archlinux.org/title/GRUB)
     - Relog onto user in Arch Linux and attempt ```tree``` on ```/``` folder to test if package working
     - ```systemctl enable dhcpcd.service``` (to make the service start on boot from now on) then ```systemctl start dhcpcd.service``` (to start it in this session)
     **SUCCESS:** ETHERNET CONNECTION BACK UP
-- ```systemctl enable gdm.service``` then ```systemctl start gdm.service```
+- ```systemctl enable gdm.service``` then ```systemctl start gdm.service``` to enable and start display manager, giving access to the DE.
 - Run ```xdg-user-dirs-update``` to create the 'default' folders of the user
 
-
-
-
-## Post-installation changes
+## Post-installation changes/additions
 ### Create non-root users with sudo
 - ```useradd -m username``` then passwd to give new users a password
 - ```pacman -S sudo``` (to add sudo system on terminal)
-- ```sudo usermod -aG wheel nicholas```
-- ```sudo usermod -aG wheel codi```
+Examples
+- ```sudo usermod -aG wheel user1``` (I used *nicholas*)
+- ```sudo usermod -aG wheel user2``` (I used *codi*)
 - **ISSUE:** adding users to wheel still won’t permit them to do ```sudo``` operations, citing their absence within ```sudoers```
     - **SOLUTION:** alter ```/etc/sudoers``` file using ```visudo```
     - To first get ```visudo``` working, run ```EDITOR=nano visudo```
     - Add ```Defaults editor=/usr/bin/nano``` near the top (this way visudo will always run with nano)
 - Uncomment ```%wheel ALL=(ALL:ALL) ALL``` (this makes it so all users in wheel group can run sudo commands if they use the root - password)
-New users should be capable of using ```sudo``` now
-
-
+New users should be capable of using ```sudo``` now so long as they provide the needed password
 
 ### Install SSH
 - ```pacman -S openssh``` to install ssh package
 - ```systemctl enable sshd``` and ```systemctl start sshd``` (start on boot and now)
 
-
-### Installed Zsh
-- ```pacman -S zsh```
-- Run ```zsh``` and finish the zsh-newuser-install setup. You can leave all options as default.
+### Installing Zsh shell and setting it as default
+This is to replace bash as the main shell with Zsh
+- ```pacman -S zsh``` (this is the package for Zsh shell)
+- Run ```zsh``` and finish the zsh-newuser-install setup that you are sent to. You can leave all options as default.
 - **ISSUE:** terminal shows ```[\u@\h \W]\$```
     - **SOLUTION:** Add a PROMPT line to ```~/.zshrc``` (file should have been created in your user directory after ```zsh```):
         - ```PROMPT=’%F{green}%n@%m%f:%F{blue}%~%f %# ‘``` (This also adds colors to the prompt section in the terminal)
@@ -152,8 +153,3 @@ New users should be capable of using ```sudo``` now
     - ```alias ....=’cd ../../../’```
     - ```alias c=’clear’```
     - ```alias ll=’ls -la’```
-
-
-
-###
-
