@@ -26,7 +26,7 @@ The method I used to get the ISO was through a Direct Link, but I ran through a 
     - 20GB HDD storage
     - Customize hardware to give 2GB of Ram
 
-### Booting VM
+### Booting VM and initial checks
 - Open created Archlinux VM
 - During boot, select Arch Linux Install Medium and press enter
 - Once console appears, check and verify boot mode (want UEFI)
@@ -43,14 +43,11 @@ The method I used to get the ISO was through a Direct Link, but I ran through a 
 
 
 ## Arch-Linux Installation process
-### Initial checks
-
-
 ### Partitioning and mounting
 - ```fdisk /dev/sda``` (You can also use  ```cfdisk /dev/sda``` which is easier to visualize, and repeat its version of these commands there)
     - Use ```g``` to create a new empty GPT partition table
-    - Use ```n``` to create /dev/sda1 partition (1GB). This will be the EFI partition
-    - Use ```n``` to create /dev/sda2 partition (remaining space). This will be the root partition. 
+    - Use ```n``` to create ```/dev/sda1``` partition (1GB). This will be the EFI partition
+    - Use ```n``` to create ```/dev/sda2``` partition (remaining space). This will be the root partition. 
     - Use ```i``` to check each partition and confirm values
     - Use ```w``` to write partitions
 - Format partitions
@@ -74,26 +71,26 @@ Process to add essential Linux packages during installation process.
 
 ### Configuration
 - ```genfstab -U /mnt >> /mnt/etc/fstab``` to generate fstab file, which serves to tell the OS how to automatically mount the partitions
-  ```arch-chroot -S /mnt``` to use the /mnt folder as root  
+- ```arch-chroot -S /mnt``` to use the /mnt folder as root  
 (following items are to be done within the chroot)
-    - Setting time
-        - ```ln -sf /usr/share/zoneinfo/Area/Location /etc/localtime```
-        - ```hwclock --systohc```
-    - Localization
-        - ```locale-gen``` (generates locales)
-        - Check if you have network access working with ```ping ping.archlinux.org```
-        - ```pacman -S nano``` (installing my terminal text editor of choice)
-        - ```nano /etc/locale-gen```
-        - Uncomment ```en_US.UTF-8 UTF-8``` within the ```locale-gen``` file.
-    - use ```echo LANG=en_US.UTF-8 > /etc/locale.conf```
-    - Set console keyboard layout with ```echo KEYMAP=us > /etc/vconsole.conf```
-    - Set a computer hostname with ```echo myhostname > etc/hostname``` (swap *hostname* with the name of your choice)
-    - ```mkinitcpio -P``` (only if you changed the keyboard layout from default) 
-    - Set root user password with ```passwd```
-
+- Setting time
+    - ```ln -sf /usr/share/zoneinfo/Area/Location /etc/localtime```
+    - ```hwclock --systohc```
+- Localization
+    - ```locale-gen``` (generates locales)
+    - Check if you have network access working with ```ping ping.archlinux.org```
+    - ```pacman -S nano``` (installing my terminal text editor of choice)
+    - ```nano /etc/locale-gen```
+    - Uncomment ```en_US.UTF-8 UTF-8``` within the ```locale-gen``` file.
+- use ```echo LANG=en_US.UTF-8 > /etc/locale.conf```
+- Set console keyboard layout with ```echo KEYMAP=us > /etc/vconsole.conf```
+- Set a computer hostname with ```echo myhostname > etc/hostname``` (swap *hostname* with the name of your choice)
+- ```mkinitcpio -P``` (only if you changed the keyboard layout from default) 
+- Set root user password with ```passwd```
 
 ### Setting up Bootloader (GRUB)
 Using [GRUB](https://wiki.archlinux.org/title/GRUB)
+**IMPORTANT:** GRUB installation is to be done ***WITHIN*** the `chroot` environment.
 - ```pacman -S grub``` to install the GRUB package 
 - ```pacman -S efibootmgr```
 - ```mkdir/boot/EFI```
@@ -102,20 +99,16 @@ Using [GRUB](https://wiki.archlinux.org/title/GRUB)
 - ```exit``` to leave chroot
 - ```reboot``` to boot with GRUB
 
-
-
-
-
 ## Installing a GUI Desktop Environment (GNOME)
 - ```pacman -S gnome``` (just keep pressing enter to accept defaults)
 - **ISSUE:** ```pacman``` keeps giving fatal error while retrieving packages
     - **CAUSE:** NO INTERNET CONNECTION - ETHERNET STATE: DOWN
     - **SOLUTION:** installing and enabling dhcpcd package in installation mode
-    1. Remount ```/dev/sda2``` into ```/mnt``` then ```arch-chroot``` into ```/mnt```
-    2. ```pacman -S dhcpcd``` inside chroot (I also did ```pacman -S tree``` for testing)
-    3. ```exit``` chroot and ```reboot```
-    4. Relog onto user in Arch Linux and attempt ```tree``` on ```/``` folder to test if package working
-    5. ```systemctl enable dhcpcd.service``` (to make the service start on boot from now on) then ```systemctl start dhcpcd.service``` (to start it in this session)
+    - Remount ```/dev/sda2``` into ```/mnt``` then ```arch-chroot``` into ```/mnt```
+    - ```pacman -S dhcpcd``` inside chroot (I also did ```pacman -S tree``` for testing)
+    - ```exit``` chroot and ```reboot```
+    - Relog onto user in Arch Linux and attempt ```tree``` on ```/``` folder to test if package working
+    - ```systemctl enable dhcpcd.service``` (to make the service start on boot from now on) then ```systemctl start dhcpcd.service``` (to start it in this session)
     **SUCCESS:** ETHERNET CONNECTION BACK UP
 - ```systemctl enable gdm.service``` then ```systemctl start gdm.service```
 - Run ```xdg-user-dirs-update``` to create the 'default' folders of the user
