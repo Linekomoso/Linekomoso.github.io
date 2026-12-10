@@ -28,9 +28,9 @@ Before getting started on the VM, the ISO image is needed for the VM setup. The 
 - Change firmware type to UEFI
 - Boot again
 - Check if connected to internet 
-- ip link to look if your network interface is there
-- For ethernet, look for link/ether
-- Ping to test internet with ping ping.archlinux.org
+    - ip link to look if your network interface is there
+        - For ethernet, look for link/ether
+    - Ping to test internet with ping ping.archlinux.org
 - Check if clock is synchronized with timedatectl
 
 
@@ -42,51 +42,51 @@ Before getting started on the VM, the ISO image is needed for the VM setup. The 
 ### Partitioning and mounting
 - Can use cfdisk /dev/sda as well
 - fdisk /dev/sda
-- Use g to create a new empty GPT partition table
-- Use n to create /dev/sda1 partition (1GB). This will be the EFI partition
-- Use n to create /dev/sda2 partition (remaining space). This will be the root partition. 
-- Use i to check each partition and confirm values
-- Use w to write partitions
+    - Use g to create a new empty GPT partition table
+    - Use n to create /dev/sda1 partition (1GB). This will be the EFI partition
+    - Use n to create /dev/sda2 partition (remaining space). This will be the root partition. 
+    - Use i to check each partition and confirm values
+    - Use w to write partitions
 - Format partitions
-- mkfs.ext4 /dev/sda2 (to format it as root)
-- mkfs.fat -F 32 /dev/sda1 (to format it as EFI)
+    - mkfs.ext4 /dev/sda2 (to format it as root)
+    - mkfs.fat -F 32 /dev/sda1 (to format it as EFI)
 - Mount partitions
-- mount /dev/sda2 /mnt (for root)
-- mount --mkdir /dev/sda1 /mnt/boot (mkdir to create /mnt/boot directory) (for EFI)
+    - mount /dev/sda2 /mnt (for root)
+    - mount --mkdir /dev/sda1 /mnt/boot (mkdir to create /mnt/boot directory) (for EFI)
 
 
 
 ### Installation Packages
 - pacstrap -K /mnt base linux linux-firmware
-- Handles kernel of choice and most other firmware
+    - Handles kernel of choice and most other firmware
 - pacman -Sy
 - pacman -S nano
 - Other packages to consider later
-- CPU microcode updates (package: intel-ucode)
-- Filespace (wanted packages are already installed in iso)
-- Not planning on RAID or LVM
+    - CPU microcode updates (package: intel-ucode)
+    - Filespace (wanted packages are already installed in iso)
+    - Not planning on RAID or LVM
 
 
 
 ### Configuration
-- Generating fstab file
 - genfstab -U /mnt >> /mnt/etc/fstab
+    - Generating fstab file
 - arch-chroot -S /mnt (from / folder)  
-- (following items are in chroot)
-- Setting time
-- ln -sf /usr/share/zoneinfo/Area/Location /etc/localtime
-- hwclock --systohc
-- Localization
-- locale-gen (generates locales)
-- pacman -S nano
-- nano /etc/locale-gen
-- Uncomment en_US.UTF-8 UTF-8
-- use echo LANG=en_US.UTF-8 > /etc/locale.conf
-- Set console keyboard layout echo KEYMAP=us > /etc/vconsole.conf
-- Set a hostname with echo myhostname > etc/hostname (I used nicholashost)
-- Check if network is working with ping ping.archlinux.org  
-- mkinitcpio -P (if you changed keyboard layout only)
-- Set root user password with passwd (for now, SysAd3353)
+(following items are in chroot)
+    - Setting time
+        - ln -sf /usr/share/zoneinfo/Area/Location /etc/localtime
+        - hwclock --systohc
+    - Localization
+        - locale-gen (generates locales)
+        - pacman -S nano
+        - nano /etc/locale-gen
+        - Uncomment en_US.UTF-8 UTF-8
+    - use echo LANG=en_US.UTF-8 > /etc/locale.conf
+    - Set console keyboard layout echo KEYMAP=us > /etc/vconsole.conf
+    - Set a hostname with echo myhostname > etc/hostname (I used nicholashost)
+    - Check if network is working with ping ping.archlinux.org  
+    - mkinitcpio -P (if you changed keyboard layout only)
+    - Set root user password with passwd (for now, SysAd3353)
 
 
 
@@ -155,14 +155,14 @@ Using [GRUB](https://wiki.archlinux.org/title/GRUB)
 
 #### Adding colors and aliases to terminal
 - To add colors to ls listing and grep:
-- Add alias ls=’ls –color=auto’
-- Add alias grep=’grep –color=auto’
+    - Add alias ls=’ls –color=auto’
+    - Add alias grep=’grep –color=auto’
 - Additional aliases
-- alias ..=’cd ..’
-- alias ...=’cd ../../’
-- alias ....=’cd ../../../’
-- alias c=’clear’
-- alias ll=’ls -la’
+    - alias ..=’cd ..’
+    - alias ...=’cd ../../’
+    - alias ....=’cd ../../../’
+    - alias c=’clear’
+    - alias ll=’ls -la’
 
 
 
