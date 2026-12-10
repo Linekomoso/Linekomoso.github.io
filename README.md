@@ -7,10 +7,10 @@ For simplicity's sake in recovery to deal with errors, it is recommended to take
 
 ## Initial Steps
 ### Downloading ISO
-Before getting started on the VM, the ISO image is needed for the VM setup. The process for getting the image can be found [here](https://archlinux.org/download/)
+Before getting started on the VM, the ISO image is needed for the VM setup. The process for getting the image can be found [HERE](https://archlinux.org/download/)
 
 #### *My* roundabout experience downloading the ISO
-The method I used to get the ISO was through a Direct Link, but I ran through a problem getting ```sq network wkd search pierre@archlinux.org --output release-key.pgp``` to work on my computer. 
+The method I used to get the ISO was through a Direct Link, but I ran through a problem getting ```sq network wkd search pierre@archlinux.org --output release-key.pgp``` verification to work on my computer. 
 
 This was my weird solution:
 
