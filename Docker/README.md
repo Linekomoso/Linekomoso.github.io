@@ -6,7 +6,7 @@ All of this will be done inside the VM using SSH connection from my main machine
 
 ## 1. Install Docker Engine (Ubuntu)
 ### Preparation
-- Run  sudo apt update && sudo apt install -y ca-certificates curl` to refresh system’s package list then install the ca-certificates and curl packages
+- Run `sudo apt update && sudo apt install -y ca-certificates curl` to refresh system’s package list then install the ca-certificates and curl packages
 
 - `sudo install -m 0755 -d /etc/apt/keyrings` will create a folder for the keyrings
 
@@ -101,8 +101,8 @@ By default, upgrades are attempted daily, but the days interval can be changed i
 
 ## Creating backups
 The data of the containers is what needs to be backed up, and only the 7 most recent backups are to be kept per project specifications.
-- `echo > backup.sh` to create an empty executable script inside the the `uptime-kuma` directory
-- `nano backup.sh` to add the backup script
+- `echo > backup.sh` to create an empty executable script inside the the `/uptime-kuma` directory
+- `nano backup.sh` to edit the backup script
 INSIDE THE SCRIPT
 ```
 #!/bin/bash
@@ -126,24 +126,43 @@ ls -1t "$backup_path"/uptime-kuma-*.tar.gz | tail +8 | xargs -r rm -f
 
 - Make script executable with `chmod +x backup.sh`
 It is highly recommended to take a snapshot at this point.
-Run backup script with ./backup.sh at least 8 times to make sure archiving and older file deletion works properly
-Backup and Restore Drill
-To get new data for Uptime Kuma that will easily let me test if the backup works, I added new tracked websites
+- Run backup script with `./backup.sh` at least 8 times to make sure archiving and older file deletion works properly
+
+## Backup and Restore Drill
+To get extra  data for Uptime Kuma that will easily let me test if the backup works, I added new tracked websites
+**At this point, make a proxmox VM backup as well**
+The purpose of the backup is to not lose all your data in case the container fails
  
-./backup.sh
-nano compose.yaml in the uptime-kuma directory and check what volume is specified
-./data:/app/data in my case, meaning the volume is attached to the data file in the same directory as the compose.yaml, which is uptime-kuma/data
-(My situation uses a bind type volume, so my data is attached directly to the data folder in the uptime-kuma directory.
-sudo docker compose down
-sudo rm -r data
-sudo docker compose up -d
-The data directory should have been recreated now. Back in the uptime-kuma site, your information should be gone as if you’d just started.
+- Running `./backup.sh` again to have a backup including the new tracked websites
+- `nano compose.yaml` in the `/uptime-kuma` directory and check what volume is specified by the image
+    - `./data:/app/data` in my case, meaning the volume is attached to the `data` directory inside the same directory as the `compose.yaml`, which is `/uptime-kuma/data`
+        - (This particular implementation uses a bind type volume, which can be corroborated using `sudo docker inspect CONTAINER_NAME`. This means my data is attached directly to the `/data` directory in the `/uptime-kuma` directory.
+- `sudo docker compose down` to stop the container before deleting data
+- `sudo rm -r data` to delete all of the data
+- `sudo docker compose up -d` to start the container again, now with all of the held data removed
+The `/data` directory should have been recreated by the container now. Back in the Uptime Kuma site, your information should be gone as if you’d just started.
+
+- `sudo docker compose down` to turn docker off again and prevent issues with the extraction back into data
+- `sudo tar -xzf backups/uptime-kuma-2026-12-16_12-55-05.tar.gz -C data` to extract the latest back up files into data
+- `sudo docker compose up -d` to boot container back on
+
+Uptime Kuma's data should be successfully restored to the point of the previous backup now.
 
 
-sudo docker compose down to turn docker off again and prevent issues with the extraction back into data
-sudo tar -xzf backups/uptime-kuma-2026-12-16_12-55-05.tar.gz -C data to extract the latest back up files into data
-sudo docker compose up -d to boot container back on
+Sources:
+
+Uptime Kuma's GitHub Repo
+https://github.com/louislam/uptime-kuma
+
+Information on the `unnatended-upgrades` package
+https://ubuntu.com/server/docs/how-to/software/automatic-updates/
+
+Helpful for docker volumes and data storage information:
+https://www.geeksforgeeks.org/devops/backing-up-a-docker-container/ - 
+https://docs.docker.com/engine/storage/volumes/ 
 
 
+https://www.geeksforgeeks.org/linux-unix/tar-command-linux-examples/ - tar command
+https://www.geeksforgeeks.org/linux-unix/create-timestamp-variable-in-bash-script/ - timestamp
 
 
