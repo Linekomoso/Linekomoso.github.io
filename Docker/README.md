@@ -209,21 +209,21 @@ Final easier to see confirmation screenshots:
 <img width="800" height="400" alt="Screenshot 2026-12-16 083608" src="https://github.com/user-attachments/assets/ba395504-4eb0-406c-90f1-d8fc0c91d9bb" />
 <br>
 ### Sources:
-Uptime Kuma's GitHub Repo: https://github.com/louislam/uptime-kuma
+[Uptime Kuma's GitHub Repo](https://github.com/louislam/uptime-kuma)
 
-Information on the `unnatended-upgrades` package: https://ubuntu.com/server/docs/how-to/software/automatic-updates/
+Information on the `unnatended-upgrades` package: [Ubuntu - automatic updates](https://ubuntu.com/server/docs/how-to/software/automatic-updates/)
 
 
 
 Helpful for docker volumes and data storage information: <br>
-https://www.geeksforgeeks.org/devops/backing-up-a-docker-container/ <br>
-https://docs.docker.com/engine/storage/volumes/ 
+[Geeks For Geeks - Backing up a docker container](https://www.geeksforgeeks.org/devops/backing-up-a-docker-container/) <br>
+[Official Docker site - Volumes](https://docs.docker.com/engine/storage/volumes/) 
 
 
 
 Backup script help: <br>
-https://stackoverflow.com/questions/34902992/how-to-use-ls-command-output-in-rm-for-a-particular-directory - Deleting old archives <br>
-https://www.geeksforgeeks.org/linux-unix/tar-command-linux-examples/ - Tar help <br>
-https://www.geeksforgeeks.org/linux-unix/create-timestamp-variable-in-bash-script/ - Timestamp
+[Stack Overflow LS entry deletion](https://stackoverflow.com/questions/34902992/how-to-use-ls-command-output-in-rm-for-a-particular-directory) - Deleting old archives <br>
+[Geeks for Geeks - Tar](https://www.geeksforgeeks.org/linux-unix/tar-command-linux-examples/) - Tar help <br>
+[Geeks for Geeks Linux - Timestamp](https://www.geeksforgeeks.org/linux-unix/create-timestamp-variable-in-bash-script/) - Timestamp
 
 
