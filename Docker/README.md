@@ -8,16 +8,16 @@ All of this will be done inside the VM using SSH connection from my main machine
 
 ## 1. Install Docker Engine (Ubuntu)
 ### Preparation
-- Run `sudo apt update && sudo apt install -y ca-certificates curl` to refresh system’s package list then install the ca-certificates and curl packages
+- Run `sudo apt update && sudo apt install -y ca-certificates curl` to refresh system’s package list then install the `ca-certificates` and `curl` packages
 
-- `sudo install -m 0755 -d /etc/apt/keyrings` will create a folder for the keyrings
+- `sudo install -m 0755 -d /etc/apt/keyrings` will create a folder for the keyrings that are repository security keys for docker
 
-- `sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc`
-- `echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" | sudo tee /etc/apt/sources.list.d/docker.list`
+- `sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc` downloads official GPG key from Docker.com into the new keyrings folder
+- `echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" | sudo tee /etc/apt/sources.list.d/docker.list` Ubuntu's Docker repository added into apt to allow updating and installation
 
-- `sudo apt update`
 ### Installation
-- `sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin`
+- `sudo apt update` to update package list
+- `sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin` to install the docker packages
 
 ## 2. Post-Install Checks
 
@@ -35,6 +35,7 @@ Originally attempted to install Example Voting App, but it constantly failed hea
 
 Uptime Kuma is a tool for monitoring multiple different services’ uptime at once, and it is capable of sending you warnings when it detects a server is down. It can be very useful to monitor your own active website’s uptime and receive notifications in case of problems.
 
+### Getting compose.yml image
 - `mkdir uptime-kuma` to create the directory that will be holding the image, data, backups, and backup script
 - change into the directory with `cd uptime-kuma`
 All that you need at the start is the `compose.yml file`. There are two methods that you can use to get it. Either:
@@ -45,7 +46,7 @@ All that you need at the start is the `compose.yml file`. There are two methods 
 
 <img width="463" height="259" alt="Screenshot 2026-12-15 043353" src="https://github.com/user-attachments/assets/ab120b4a-2ff9-4df8-8c67-d50e03ae599e" />
 
-
+### Starting Uptime Kuma container
 - `sudo docker compose up -d` to start (in detached mode to not keep viewing logs)
 - Check active containers and state with `sudo docker compose ps` 
 <img width="1525" height="91" alt="Screenshot 2026-12-16 071320" src="https://github.com/user-attachments/assets/0ef8f116-4599-464d-a325-9752ea08f0c1" />
@@ -66,6 +67,7 @@ All that you need at the start is the `compose.yml file`. There are two methods 
 
 <img width="2538" height="1141" alt="Screenshot 2026-12-15 045100" src="https://github.com/user-attachments/assets/c2bd70fe-c5c1-412a-8359-a0c99db86d29" />
 
+### Reboot survival check
 - Now, to check for ability to survive a reboot: `sudo reboot`
 
 If the site came back automatically after reboot was complete then it successfully survives reboot.
@@ -98,7 +100,7 @@ NOTE:
 
 From this point onwards, all your work should be done from your own computer through SSH into the VM
 
-### Test ssh by simulating not having key
+### Test SSH by simulating not having key
 - `ssh -o PubkeyAuthentication=no  VM_USER_ID_HERE@VM_IP_HERE` will attempt to connect to the VM without using the keys
 - You should be denied access without the key and received the output `Permission denied (publickey)`
   
@@ -139,11 +141,14 @@ By default, upgrades are attempted daily, but the days interval can be changed i
 <img width="506" height="69" alt="Screenshot 2026-12-16 071539" src="https://github.com/user-attachments/assets/762445d8-289f-4a7f-b9dc-f32c2b484d61" />
 
 
-## Creating backups
+## 5. Creating backups
 The data of the containers is what needs to be backed up, and only the 7 most recent backups are to be kept per project specifications.
+
+### backup.sh script
 - `echo > backup.sh` to create an empty executable script inside the the `/uptime-kuma` directory
 - `nano backup.sh` to edit the backup script
-INSIDE THE SCRIPT
+
+INSIDE THE SCRIPT:
 ```
 #!/bin/bash
 
@@ -165,12 +170,14 @@ ls -1t "$backup_path"/uptime-kuma-*.tar.gz | tail +8 | xargs -r rm -f
 ```
 
 - Make script executable with `chmod +x backup.sh`
+
+### Testing script
 It is highly recommended to take a snapshot at this point.
-- Run backup script with `./backup.sh` at least 8 times to make sure archiving and older file deletion works properly
+- Run backup script with `./backup.sh` at least 8 times to make sure archiving and older file deletion works properly. If after the 8th attempt the first archive is deleted, then everything is working.
   
 <img width="731" height="170" alt="Screenshot 2026-12-16 082844" src="https://github.com/user-attachments/assets/1bd68973-fdf3-4541-b28c-dbadd6b91a34" />
 
-## Backup and Restore Drill
+## 6. Backup and Restore Drill
 To get extra  data for Uptime Kuma that will easily let me test if the backup works, I added new tracked websites
 <img width="2540" height="1236" alt="Screenshot 2026-12-16 065256" src="https://github.com/user-attachments/assets/876c03b7-bd8d-4ced-b19a-c8981c2b6f16" />
 
@@ -201,20 +208,22 @@ Final easier to see confirmation screenshots:
 <img width="2559" height="523" alt="Screenshot 2026-12-16 071151" src="https://github.com/user-attachments/assets/82cd5b85-6618-44b5-8d90-6163707a3911" />
 <img width="1260" height="566" alt="Screenshot 2026-12-16 083608" src="https://github.com/user-attachments/assets/ba395504-4eb0-406c-90f1-d8fc0c91d9bb" />
 <br>
-Sources:
+### Sources:
+Uptime Kuma's GitHub Repo: https://github.com/louislam/uptime-kuma
 
-Uptime Kuma's GitHub Repo
-https://github.com/louislam/uptime-kuma
+Information on the `unnatended-upgrades` package: https://ubuntu.com/server/docs/how-to/software/automatic-updates/
 
-Information on the `unnatended-upgrades` package
-https://ubuntu.com/server/docs/how-to/software/automatic-updates/
 
-Helpful for docker volumes and data storage information:
-https://www.geeksforgeeks.org/devops/backing-up-a-docker-container/ - 
+
+Helpful for docker volumes and data storage information: <br>
+https://www.geeksforgeeks.org/devops/backing-up-a-docker-container/ <br>
 https://docs.docker.com/engine/storage/volumes/ 
 
 
-https://www.geeksforgeeks.org/linux-unix/tar-command-linux-examples/ - tar command
-https://www.geeksforgeeks.org/linux-unix/create-timestamp-variable-in-bash-script/ - timestamp
+
+Backup script help: <br>
+https://stackoverflow.com/questions/34902992/how-to-use-ls-command-output-in-rm-for-a-particular-directory - Deleting old archives <br>
+https://www.geeksforgeeks.org/linux-unix/tar-command-linux-examples/ - Tar help <br>
+https://www.geeksforgeeks.org/linux-unix/create-timestamp-variable-in-bash-script/ - Timestamp
 
 
