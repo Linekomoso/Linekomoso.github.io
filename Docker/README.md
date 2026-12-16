@@ -1,4 +1,6 @@
 # Docker Compose Lab Documentation
+## Introduction
+The purpose of this page is to document my steps taken in the process of creating, testing, backing up, and recovering a functional container inside a Proxmox VM that can only be accessed through SSH.
 
 ### Pre-docker Snapshot
 Before anything, take a snapshot of your VM that has no changes for docker installation yet. This is to be able to recover from the start. Just in case.
@@ -41,8 +43,13 @@ All that you need at the start is the `compose.yml file`. There are two methods 
     - `curl -o compose.yaml https://raw.githubusercontent.com/louislam/uptime-kuma/master/compose.yaml` to directly copy the github repo’s `compose.yml` file into the directory
     - `nano compose.yml` to double-check its contents
 
+<img width="463" height="259" alt="Screenshot 2026-12-15 043353" src="https://github.com/user-attachments/assets/ab120b4a-2ff9-4df8-8c67-d50e03ae599e" />
+
+
 - `sudo docker compose up -d` to start (in detached mode to not keep viewing logs)
 - Check active containers and state with `sudo docker compose ps` 
+<img width="1525" height="91" alt="Screenshot 2026-12-16 071320" src="https://github.com/user-attachments/assets/0ef8f116-4599-464d-a325-9752ea08f0c1" />
+
 
 - Once creation and initialization is done, if everything is correctly working with no health check failures, in your browser go to `http://VM_IP_HERE:3001` to see your running Uptime Kuma site
 
@@ -51,24 +58,34 @@ All that you need at the start is the `compose.yml file`. There are two methods 
 - Now, to check for ability to survive a reboot: `sudo reboot`
 
 If the site came back automatically after reboot was complete then it successfully survives reboot.
-- Check within terminal `sudo docker compose ps`
+- Doublecheck container state with `sudo docker compose ps`
 
 ## 4. Securing VM using SSH
 ### Setting up SSH
-**If done improperly, there is a risk you might accidentally lock yourself out of the VM, so do these steps carefully**
+**If done improperly, there is a risk you might accidentally lock yourself out of the VM, so do these steps carefully.**
 
-INSIDE YOUR OWN COMPUTER (or the computer you'll be using to access the VM):
+Inside your own computer (or the computer you'll be using to access the VM):
 - `ssh-keygen  -t ed25519` to generate a key pair on your computer. Using a passphrase is optional.
 - `ssh-copy-id VM_USER_ID_HERE@VM_IP_HERE` to copy that key into vm
 - On a second terminal on your computer, try `ssh VM_USER_ID_HERE@VM_IP_HERE` to try and log in. If the keys have been properly copied, you should have been able to log into the VM without using its password (or using the key passphrase if you added one)
 
+ ***REMINDER: IF YOU DISABLE PASSWORD AUTHENTICATION BEFORE ENSURING YOUR SSH WORKS, YOU MAY LOSE ACCESS TO YOUR VM*** 
 - Editing `/etc/ssh/sshd_config` to disable password authentication
     - You can try to change `sshd_config` with `sudo nano /etc/ssh/sshd_config` to find and uncomment `PasswordAuthentication yes` within the file and change it to `PasswordAuthentication no`, but it is overridden by the .conf file in `/etc/ssh/sshd_config.d`
+ 
+      <img width="576" height="61" alt="Screenshot 2026-12-16 071927" src="https://github.com/user-attachments/assets/bcfbc925-1a53-4bdb-b14b-e070e3186b79" />
+
     - `sudo nano /etc/ssh/sshd_config.d/50-cloud-init.conf` (Change `PasswordAuthentication yes` to `PasswordAuthentication no`)
+  
+      <img width="555" height="61" alt="Screenshot 2026-12-16 071801" src="https://github.com/user-attachments/assets/43f5f790-7c3e-4f28-9cc7-2792a6a91969" />
+
     - `sudo systemctl reload ssh` to reload ssh, applying config file changes
+  
 NOTE: 
 - SSH is the service for initiating connections. 
 - SSHD is the service for listening and accepting SSH connections.
+
+From this point onwards, all your work should be done from your own computer through SSH into the VM
 
 ### Test ssh by simulating not having key
 - `ssh -o PubkeyAuthentication=no  VM_USER_ID_HERE@VM_IP_HERE` will attempt to connect to the VM without using the keys
@@ -77,7 +94,10 @@ NOTE:
 ### Setup firewall using ufw
 **Similarly to ssh setup where you remove password authentication, you need to be careful when adding ufw firewall rules as failing to allow ssh connections with port 22 will lock you out.**
 - Check current ufw rules with `sudo ufw status`
-- Should be inactive due to not being setup yet
+OUTPUT SHOULD BE:
+```
+Status: inactive
+```
 
 - Set rules to allow SSH connection (SSH uses port 22) with `sudo ufw allow 22/tcp`
 - Set rules to allow Uptime Kuma (Kuma uses port 3001) with `sudo ufw allow 3001/tcp`
@@ -105,6 +125,8 @@ To                         Action      From
 By default, upgrades are attempted daily, but the days interval can be changed in the settings of `/etc/apt/apt.conf.d/20auto-upgrades` by increasing the number values from 1 to higher. Setting it a 0 will disable the described feature.
 - `APT::Periodic::Update-Package-Lists "1";` (equivalent of running apt update)
 - `APT::Periodic::Unattended-Upgrade "1";` (equivalent of running upgrade)
+<img width="506" height="69" alt="Screenshot 2026-12-16 071539" src="https://github.com/user-attachments/assets/762445d8-289f-4a7f-b9dc-f32c2b484d61" />
+
 
 ## Creating backups
 The data of the containers is what needs to be backed up, and only the 7 most recent backups are to be kept per project specifications.
@@ -134,6 +156,8 @@ ls -1t "$backup_path"/uptime-kuma-*.tar.gz | tail +8 | xargs -r rm -f
 - Make script executable with `chmod +x backup.sh`
 It is highly recommended to take a snapshot at this point.
 - Run backup script with `./backup.sh` at least 8 times to make sure archiving and older file deletion works properly
+  
+<img width="731" height="170" alt="Screenshot 2026-12-16 082844" src="https://github.com/user-attachments/assets/1bd68973-fdf3-4541-b28c-dbadd6b91a34" />
 
 ## Backup and Restore Drill
 To get extra  data for Uptime Kuma that will easily let me test if the backup works, I added new tracked websites
