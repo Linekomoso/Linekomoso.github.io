@@ -179,7 +179,7 @@ It is highly recommended to take a snapshot at this point.
 
 ## 6. Backup and Restore Drill
 To get extra  data for Uptime Kuma that will easily let me test if the backup works, I added new tracked websites
-<img width="2000" height="1236" alt="Screenshot 2026-12-16 065256" src="https://github.com/user-attachments/assets/876c03b7-bd8d-4ced-b19a-c8981c2b6f16" />
+<img width="2000" height="1000" alt="Screenshot 2026-12-16 065256" src="https://github.com/user-attachments/assets/876c03b7-bd8d-4ced-b19a-c8981c2b6f16" />
 
 **At this point, make a proxmox VM backup as well**
 The purpose of the backup is to not lose all your data in case the container fails
@@ -199,14 +199,14 @@ The `/data` directory should have been recreated by the container now. Back in t
 
 Uptime Kuma's data should be successfully restored to the point of the previous backup now.
 <br>
-<img width="2540" height="940" alt="Screenshot 2026-12-16 070657" src="https://github.com/user-attachments/assets/f20df4f8-69a9-4264-83ff-0402e784dd6a" />
+<img width="2540" height="600" alt="Screenshot 2026-12-16 070657" src="https://github.com/user-attachments/assets/f20df4f8-69a9-4264-83ff-0402e784dd6a" />
 <br>
 <br>
 Final easier to see confirmation screenshots:
 <br>
-<img width="2000" height="426" alt="Screenshot 2026-12-16 071132" src="https://github.com/user-attachments/assets/f819207e-f78f-41c5-9b8e-1047ca06c1ce" />
-<img width="2000" height="523" alt="Screenshot 2026-12-16 071151" src="https://github.com/user-attachments/assets/82cd5b85-6618-44b5-8d90-6163707a3911" />
-<img width="800" height="566" alt="Screenshot 2026-12-16 083608" src="https://github.com/user-attachments/assets/ba395504-4eb0-406c-90f1-d8fc0c91d9bb" />
+<img width="2000" height="400" alt="Screenshot 2026-12-16 071132" src="https://github.com/user-attachments/assets/f819207e-f78f-41c5-9b8e-1047ca06c1ce" />
+<img width="2000" height="400" alt="Screenshot 2026-12-16 071151" src="https://github.com/user-attachments/assets/82cd5b85-6618-44b5-8d90-6163707a3911" />
+<img width="800" height="400" alt="Screenshot 2026-12-16 083608" src="https://github.com/user-attachments/assets/ba395504-4eb0-406c-90f1-d8fc0c91d9bb" />
 <br>
 ### Sources:
 Uptime Kuma's GitHub Repo: https://github.com/louislam/uptime-kuma
