@@ -65,7 +65,7 @@ All that you need at the start is the `compose.yml file`. There are two methods 
 
 - Added a new monitor to the Uptime Kuma site: youtube.com
 
-<img width="2538" height="1141" alt="Screenshot 2026-12-15 045100" src="https://github.com/user-attachments/assets/c2bd70fe-c5c1-412a-8359-a0c99db86d29" />
+<img width="2000" height="1141" alt="Screenshot 2026-12-15 045100" src="https://github.com/user-attachments/assets/c2bd70fe-c5c1-412a-8359-a0c99db86d29" />
 
 ### Reboot survival check
 - Now, to check for ability to survive a reboot: `sudo reboot`
@@ -179,7 +179,7 @@ It is highly recommended to take a snapshot at this point.
 
 ## 6. Backup and Restore Drill
 To get extra  data for Uptime Kuma that will easily let me test if the backup works, I added new tracked websites
-<img width="2540" height="1236" alt="Screenshot 2026-12-16 065256" src="https://github.com/user-attachments/assets/876c03b7-bd8d-4ced-b19a-c8981c2b6f16" />
+<img width="2000" height="1236" alt="Screenshot 2026-12-16 065256" src="https://github.com/user-attachments/assets/876c03b7-bd8d-4ced-b19a-c8981c2b6f16" />
 
 **At this point, make a proxmox VM backup as well**
 The purpose of the backup is to not lose all your data in case the container fails
@@ -204,9 +204,9 @@ Uptime Kuma's data should be successfully restored to the point of the previous 
 <br>
 Final easier to see confirmation screenshots:
 <br>
-<img width="2557" height="426" alt="Screenshot 2026-12-16 071132" src="https://github.com/user-attachments/assets/f819207e-f78f-41c5-9b8e-1047ca06c1ce" />
-<img width="2559" height="523" alt="Screenshot 2026-12-16 071151" src="https://github.com/user-attachments/assets/82cd5b85-6618-44b5-8d90-6163707a3911" />
-<img width="1260" height="566" alt="Screenshot 2026-12-16 083608" src="https://github.com/user-attachments/assets/ba395504-4eb0-406c-90f1-d8fc0c91d9bb" />
+<img width="2000" height="426" alt="Screenshot 2026-12-16 071132" src="https://github.com/user-attachments/assets/f819207e-f78f-41c5-9b8e-1047ca06c1ce" />
+<img width="2000" height="523" alt="Screenshot 2026-12-16 071151" src="https://github.com/user-attachments/assets/82cd5b85-6618-44b5-8d90-6163707a3911" />
+<img width="800" height="566" alt="Screenshot 2026-12-16 083608" src="https://github.com/user-attachments/assets/ba395504-4eb0-406c-90f1-d8fc0c91d9bb" />
 <br>
 ### Sources:
 Uptime Kuma's GitHub Repo: https://github.com/louislam/uptime-kuma
