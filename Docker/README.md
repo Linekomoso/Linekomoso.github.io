@@ -6,39 +6,39 @@ All of this will be done inside the VM using SSH connection from my main machine
 
 ## 1. Install Docker Engine (Ubuntu)
 ### Preparation
-Run sudo apt update && sudo apt install -y ca-certificates curl to refresh system’s package list then install the ca-certificates and curl packages
+- Run  sudo apt update && sudo apt install -y ca-certificates curl` to refresh system’s package list then install the ca-certificates and curl packages
 
-sudo install -m 0755 -d /etc/apt/keyrings will create a folder for the keyrings
+- `sudo install -m 0755 -d /etc/apt/keyrings` will create a folder for the keyrings
 
-sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" | sudo tee /etc/apt/sources.list.d/docker.list
+- `sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc`
+- `echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" | sudo tee /etc/apt/sources.list.d/docker.list`
 
-sudo apt update
-Installation
-sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+- `sudo apt update`
+### Installation
+- `sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin`
 
-2. Post-Install Checks
+## 2. Post-Install Checks
 
-sudo systemctl enable --now docker Starts Docker, and also makes it so it will now start on boot.
-systemctl is-enabled docker to check with certainty. Should print enabled
+- `sudo systemctl enable --now docker` Starts Docker, and also makes it so it will now start on boot.
+- `systemctl is-enabled docker` to check with certainty. Should print enabled
 
-sudo docker run --rm hello-world runs
+- `sudo docker run --rm hello-world` attempt to see if its functioning
 
-docker compose version to check current version
+- `docker compose version` to check current version
 
 I recommend taking a proxmox snapshot at this point
 
-3. Adding application to docker (Uptime Kuma)
-Originally attempted to install Example Voting App, but it constantly failed health checks
+## 3. Adding application to docker (Uptime Kuma)
+Originally attempted to install Example Voting App, but it constantly failed health checks, so I pivoted to Uptime Kuma.
 
 Uptime Kuma is a tool for monitoring multiple different services’ uptime at once, and it is capable of sending you warnings when it detects a server is down. It can be very useful to monitor your own active website’s uptime and receive notifications in case of problems.
 
-mkdir uptime-kuma
-cd uptime-kuma
+- `mkdir uptime-kuma` to create the directory that will be holding the image, data, backups, and backup script
+- change into the directory with `cd uptime-kuma`
 All that you need at the start is the compose.yml file. There are two methods that you can use to get it. Either:
-copy the file’s contents from Github and recreate them with nano or another editor
-Download the file directly from github (what I did)
-curl -o compose.yaml https://raw.githubusercontent.com/louislam/uptime-kuma/master/compose.yaml to directly copy the github repo’s compose.yml file into the directory
+1. copy the file’s contents from Github and recreate them with nano or another editor
+2. Download the file directly from github (what I did)
+- curl -o compose.yaml https://raw.githubusercontent.com/louislam/uptime-kuma/master/compose.yaml to directly copy the github repo’s compose.yml file into the directory
 nano compose.yml to double-check its contents
 
 sudo docker compose up -d to start (in detached mode)
