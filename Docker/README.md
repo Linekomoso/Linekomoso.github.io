@@ -65,7 +65,7 @@ All that you need at the start is the `compose.yml file`. There are two methods 
 
 - Added a new monitor to the Uptime Kuma site: youtube.com
 
-<img width="2000" height="1141" alt="Screenshot 2026-12-15 045100" src="https://github.com/user-attachments/assets/c2bd70fe-c5c1-412a-8359-a0c99db86d29" />
+<img width="2000" height="800" alt="Screenshot 2026-12-15 045100" src="https://github.com/user-attachments/assets/c2bd70fe-c5c1-412a-8359-a0c99db86d29" />
 
 ### Reboot survival check
 - Now, to check for ability to survive a reboot: `sudo reboot`
@@ -179,7 +179,7 @@ It is highly recommended to take a snapshot at this point.
 
 ## 6. Backup and Restore Drill
 To get extra  data for Uptime Kuma that will easily let me test if the backup works, I added new tracked websites
-<img width="2000" height="1000" alt="Screenshot 2026-12-16 065256" src="https://github.com/user-attachments/assets/876c03b7-bd8d-4ced-b19a-c8981c2b6f16" />
+<img width="2000" height="800" alt="Screenshot 2026-12-16 065256" src="https://github.com/user-attachments/assets/876c03b7-bd8d-4ced-b19a-c8981c2b6f16" />
 
 **At this point, make a proxmox VM backup as well**
 The purpose of the backup is to not lose all your data in case the container fails
