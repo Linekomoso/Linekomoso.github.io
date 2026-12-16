@@ -35,7 +35,7 @@ Uptime Kuma is a tool for monitoring multiple different services’ uptime at on
 
 - `mkdir uptime-kuma` to create the directory that will be holding the image, data, backups, and backup script
 - change into the directory with `cd uptime-kuma`
-All that you need at the start is the compose.yml file. There are two methods that you can use to get it. Either:
+All that you need at the start is the `compose.yml file`. There are two methods that you can use to get it. Either:
 1. copy the file’s contents from Github and recreate them with nano or another editor
 2. Download the file directly from github (what I did)
     - `curl -o compose.yaml https://raw.githubusercontent.com/louislam/uptime-kuma/master/compose.yaml` to directly copy the github repo’s `compose.yml` file into the directory
@@ -85,10 +85,17 @@ NOTE:
 - ONLY after setting these rules, enable ufw with `sudo ufw enable`
 - Check current ufw rules with `sudo ufw status`
 
+OUTPUT SHOULD BE:
+```
+Status: active
 
-
-
-
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW       Anywhere
+3001/tcp                   ALLOW       Anywhere
+22/tcp (v6)                ALLOW       Anywhere (v6)
+3001/tcp (v6)              ALLOW       Anywhere (v6)
+```
 
 ### Setting up automatic security updates
 - `sudo apt install -y unattended-upgrades` to install package
