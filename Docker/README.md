@@ -38,85 +38,94 @@ Uptime Kuma is a tool for monitoring multiple different services’ uptime at on
 All that you need at the start is the compose.yml file. There are two methods that you can use to get it. Either:
 1. copy the file’s contents from Github and recreate them with nano or another editor
 2. Download the file directly from github (what I did)
-- curl -o compose.yaml https://raw.githubusercontent.com/louislam/uptime-kuma/master/compose.yaml to directly copy the github repo’s compose.yml file into the directory
-nano compose.yml to double-check its contents
+    - `curl -o compose.yaml https://raw.githubusercontent.com/louislam/uptime-kuma/master/compose.yaml` to directly copy the github repo’s `compose.yml` file into the directory
+    - `nano compose.yml` to double-check its contents
 
-sudo docker compose up -d to start (in detached mode)
-Check active containers and state with sudo docker compose ps 
+- `sudo docker compose up -d` to start (in detached mode to not keep viewing logs)
+- Check active containers and state with `sudo docker compose ps` 
 
-Once creation and initialization is done, if everything is correctly working with no health check failures, check in your browser http://VM_IP_HERE:3001 to see running site
+- Once creation and initialization is done, if everything is correctly working with no health check failures, in your browser go to `http://VM_IP_HERE:3001` to see your running Uptime Kuma site
 
-Added a new monitor to the Uptime Kuma site: youtube.com
+- Added a new monitor to the Uptime Kuma site: youtube.com
 
-Now, to check for ability to survive a reboot: sudo reboot
-Site came back automatically after reboot was complete -> SURVIVES REBOOT
-Check within terminal sudo docker compose ps
+- Now, to check for ability to survive a reboot: `sudo reboot`
 
-4. Securing VM using SSH
-If done improperly, there is a risk you might accidentally lock yourself out of the VM
+If the site came back automatically after reboot was complete then it successfully survives reboot.
+- Check within terminal `sudo docker compose ps`
 
-ssh-keygen  -t ed25519 to generate key on your computer. Using a passphrase is optional.
-ssh-copy-id VM_USER_ID_HERE@VM_IP_HERE to copy that key into vm
+## 4. Securing VM using SSH
+### Setting up SSH
+**If done improperly, there is a risk you might accidentally lock yourself out of the VM, so do these steps carefully**
 
-On a second terminal on your computer, try ssh VM_USER_ID_HERE@VM_IP_HERE to try and log in. If the keys have been properly copied, you should have been able to log into the VM without a password inside it (or using the key passphrase if you added one)
+INSIDE YOUR OWN COMPUTER (or the computer you'll be using to access the VM):
+- `ssh-keygen  -t ed25519` to generate a key pair on your computer. Using a passphrase is optional.
+- `ssh-copy-id VM_USER_ID_HERE@VM_IP_HERE` to copy that key into vm
+- On a second terminal on your computer, try `ssh VM_USER_ID_HERE@VM_IP_HERE` to try and log in. If the keys have been properly copied, you should have been able to log into the VM without using its password (or using the key passphrase if you added one)
 
-Editing /etc/ssh/sshd_config to disable password authentication
-You can try to change sshd_config with sudo nano /etc/ssh/sshd_config to find and uncomment ‘PasswordAuthentication yes’ and change it to ‘PasswordAuthentication no’, but it is overridden by the .conf file in /etc/ssh/sshd_config.d
-sudo nano /etc/ssh/sshd_config.d/50-cloud-init.conf (Change ‘PasswordAuthentication yes’ to ‘PasswordAuthentication no’)
-sudo systemctl reload ssh to reload ssh, applying config file changes
+- Editing `/etc/ssh/sshd_config` to disable password authentication
+    - You can try to change `sshd_config` with `sudo nano /etc/ssh/sshd_config` to find and uncomment `PasswordAuthentication yes` within the file and change it to `PasswordAuthentication no`, but it is overridden by the .conf file in `/etc/ssh/sshd_config.d`
+    - `sudo nano /etc/ssh/sshd_config.d/50-cloud-init.conf` (Change `PasswordAuthentication yes` to `PasswordAuthentication no`)
+    - `sudo systemctl reload ssh` to reload ssh, applying config file changes
 NOTE: 
-SSH is the service for initiating connections. 
-SSHD is the service for listening and accepting SSH connections.
-Test with an ssh simulating having no key by not using it
-ssh -o PubkeyAuthentication=no  VM_USER_ID_HERE@VM_IP_HERE
-You should be denied access without the key [Permission denied (publickey)]
-Setup firewall using ufw
-Similarly to ssh setup where you remove password authentication, you need to be careful when adding ufw firewall rules as failing to allow ssh connections with port 22 will lock you out.
-Check current ufw rules with sudo ufw status
-Should be inactive due to not being setup yet
+- SSH is the service for initiating connections. 
+- SSHD is the service for listening and accepting SSH connections.
 
-Set rules to allow SSH connection (SSH uses port 22) with sudo ufw allow 22/tcp
-Set rules to allow Uptime Kuma (Kuma uses port 3001) with sudo ufw allow 3001/tcp
+### Test ssh by simulating not having key
+- `ssh -o PubkeyAuthentication=no  VM_USER_ID_HERE@VM_IP_HERE` will attempt to connect to the VM without using the keys
+- You should be denied access without the key and received the output `Permission denied (publickey)`
+  
+### Setup firewall using ufw
+**Similarly to ssh setup where you remove password authentication, you need to be careful when adding ufw firewall rules as failing to allow ssh connections with port 22 will lock you out.**
+- Check current ufw rules with `sudo ufw status`
+- Should be inactive due to not being setup yet
 
-ONLY after setting these rules, enable ufw with sudo ufw enable
-Check current ufw rules with sudo ufw status
+- Set rules to allow SSH connection (SSH uses port 22) with `sudo ufw allow 22/tcp`
+- Set rules to allow Uptime Kuma (Kuma uses port 3001) with `sudo ufw allow 3001/tcp`
 
-
-
-
+- ONLY after setting these rules, enable ufw with `sudo ufw enable`
+- Check current ufw rules with `sudo ufw status`
 
 
-Setting up automatic security updates
-sudo apt install -y unattended-upgrades
-sudo dpkg-reconfigure unnatended-packages
-Allow it to automatically download and install stable upgrades
-By default, upgrades are attempted daily, but the days interval can be changed in the settings of /etc/apt/apt.conf.d/20auto-upgrades by increasing the number values from 1 to higher. Setting it a 0 will disable the noted feature.
 
-APT::Periodic::Update-Package-Lists "1"; (equivalent of running apt update)
-APT::Periodic::Unattended-Upgrade "1"; (equivalent of running upgrade)
 
-Creating backups
-The data of the containers is what needs to be backed up, and only the 7 most recent backups are to be kept.
-echo > backup.sh to create an empty executable script inside the the uptime-kuma directory
-nano backup.sh to add the backup script
-Script
+
+
+### Setting up automatic security updates
+- `sudo apt install -y unattended-upgrades` to install package
+- `sudo dpkg-reconfigure unnatended-packages` to set the package settings
+- Allow it to automatically download and install stable upgrades
+
+By default, upgrades are attempted daily, but the days interval can be changed in the settings of `/etc/apt/apt.conf.d/20auto-upgrades` by increasing the number values from 1 to higher. Setting it a 0 will disable the described feature.
+- `APT::Periodic::Update-Package-Lists "1";` (equivalent of running apt update)
+- `APT::Periodic::Unattended-Upgrade "1";` (equivalent of running upgrade)
+
+## Creating backups
+The data of the containers is what needs to be backed up, and only the 7 most recent backups are to be kept per project specifications.
+- `echo > backup.sh` to create an empty executable script inside the the `uptime-kuma` directory
+- `nano backup.sh` to add the backup script
+INSIDE THE SCRIPT
+```
 #!/bin/bash
 
-set -e ##script will stop if a commands returns an error during execution, preventing faulty backup process
+set -e ## script will stop if a commands returns an error during execution, preventing faulty backup process
 
-backup_path="$HOME/uptime-kuma/backups"
-mkdir -p "$backup_path"
-timestamp=$(date +"%Y-%m-%d_%H-%M-%S") ##it's always good practice to have a timestamp for identifying backups
-data_path="$HOME/uptime-kuma/data"
+## Local variables
+backup_path="$HOME/uptime-kuma/backups" ## Where backups are stored
+mkdir -p "$backup_path" ## autocreates a directory for the backups if it doesn't exist
+timestamp=$(date +"%Y-%m-%d_%H-%M-%S") ## When backup was made
+data_path="$HOME/uptime-kuma/data" ## Where container data is stored
+
 ## Containers must be turned off before tar to avoid files changing during archiving
 sudo docker compose  -f "$HOME/uptime-kuma/compose.yaml" down ## stops container
-sudo tar -czf "HOME/uptime-kuma/backups/uptime-kuma-{timestamp}.tar.gz" "$data_path" #create, gzip compress, filename, target directory to archive from
-sudo docker compose -f "$HOME/uptime-kuma/compose.yaml" up -d ## enables container again
+sudo tar -czf "$backup_path/uptime-kuma-${timestamp}.tar.gz" -C "$data_path" ./ ## create, gzip compress, filename, target directory to archive from and directory that has target
+sudo docker compose -f "$HOME/uptime-kuma/compose.yaml" up -d ## starts container again
+
 ## Only keeps 7 newest archives, deletes the rest
 ls -1t "$backup_path"/uptime-kuma-*.tar.gz | tail +8 | xargs -r rm -f
+```
 
-Make script executable with chmod +x backup.sh
-Highly suggested to make a snapshot now.
+- Make script executable with `chmod +x backup.sh`
+It is highly recommended to take a snapshot at this point.
 Run backup script with ./backup.sh at least 8 times to make sure archiving and older file deletion works properly
 Backup and Restore Drill
 To get new data for Uptime Kuma that will easily let me test if the backup works, I added new tracked websites
